@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#080d16">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Stash">
+<title>Stash — tes idées du jour</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{
+  --bg:#080d16; --panel:#0f1725; --ink:#f3efe6; --muted:#8b9bb0; --line:rgba(255,255,255,.09);
+  --top:calc(56px + env(safe-area-inset-top,0px)); --bot:calc(66px + env(safe-area-inset-bottom,0px));
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;height:100%;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;line-height:1.5;-webkit-font-smoothing:antialiased;overscroll-behavior:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+input{font:inherit}
+h1,h2,h3,p{margin:0}
+[hidden]{display:none!important}
+
+/* ---------- top bar ---------- */
+#topbar{position:fixed;top:0;left:0;right:0;height:var(--top);padding:env(safe-area-inset-top,0px) 18px 0;display:flex;align-items:center;justify-content:space-between;z-index:40;background:linear-gradient(180deg,rgba(8,13,22,.96),rgba(8,13,22,.82));backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid rgba(255,255,255,.05)}
+.brand{display:flex;align-items:center;gap:10px}
+.mark{width:28px;height:28px;border-radius:9px;background:linear-gradient(140deg,#3ddbb4,#1b8f7c 55%,#0f5d55);display:flex;flex-direction:column;justify-content:center;gap:3px;padding:0 6px;box-shadow:0 4px 14px rgba(61,219,180,.25)}
+.mark i{display:block;height:3px;border-radius:2px;background:#06231f}
+.mark i:nth-child(1){width:100%;opacity:.95}.mark i:nth-child(2){width:70%;opacity:.75}.mark i:nth-child(3){width:45%;opacity:.55}
+.brandname{font-family:'Iowan Old Style','Palatino Linotype',Palatino,Georgia,serif;font-size:23px;font-weight:700;letter-spacing:-.02em}
+.brandname small{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;font-size:10px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-left:6px;vertical-align:2px}
+.topchips{display:flex;gap:8px;align-items:center}
+.chip{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:650;padding:6px 11px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid var(--line);white-space:nowrap}
+.chip b{font-weight:750}
+.chip.good{border-color:rgba(61,219,180,.35);color:#9df0d9}
+
+/* ---------- views ---------- */
+#views{position:relative}
+.view{display:none}
+.view.on{display:block}
+.page{padding:24px 18px 30px;max-width:760px;margin:0 auto}
+.page h1{font-family:'Iowan Old Style','Palatino Linotype',Palatino,Georgia,serif;font-size:30px;line-height:1.15;letter-spacing:-.015em;margin-bottom:4px}
+.page .lead{color:var(--muted);font-size:14px;margin-bottom:18px}
+
+/* ---------- flux ---------- */
+#view-flux{padding-top:var(--top);padding-bottom:var(--bot)}
+#feed{height:calc(100vh - var(--top) - var(--bot));height:calc(100dvh - var(--top) - var(--bot));overflow-y:auto;scroll-snap-type:y mandatory;scroll-behavior:smooth;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+#feed::-webkit-scrollbar{display:none}
+.idea{position:relative;height:100%;scroll-snap-align:start;scroll-snap-stop:always;display:flex;flex-direction:column;padding:18px 22px 20px;overflow-y:auto;scrollbar-width:none;background:#0a1220;isolation:isolate}
+.idea::-webkit-scrollbar{display:none}
+.idea[data-theme=qhse]{--c1:#0f3f3a;--c2:#0a1b21;--acc:#3ddbb4;--accd:#06231f}
+.idea[data-theme=dev]{--c1:#3a255e;--c2:#171022;--acc:#ffb86b;--accd:#2a1602}
+.idea[data-theme=droit]{--c1:#18315f;--c2:#0b1326;--acc:#8fb7ff;--accd:#07152f}
+.idea::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(168deg,var(--c1) 0%,var(--c2) 58%,#070b12 100%)}
+.idea::after{content:"";position:absolute;right:-120px;top:-90px;width:340px;height:340px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.13),rgba(255,255,255,0) 68%);z-index:-1;pointer-events:none}
+.idea-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex:0 0 auto}
+.themetag{display:inline-flex;align-items:center;gap:7px;font-size:11px;font-weight:750;letter-spacing:.13em;text-transform:uppercase;color:var(--acc);background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);padding:6px 11px;border-radius:999px}
+.themetag i{width:6px;height:6px;border-radius:50%;background:var(--acc);display:inline-block;box-shadow:0 0 10px var(--acc)}
+.counter{font-size:12px;color:rgba(255,255,255,.5);font-variant-numeric:tabular-nums;letter-spacing:.04em}
+.idea-body{margin:auto 0;padding:16px 0 10px}
+.emoji-badge{width:78px;height:78px;border-radius:25px;display:flex;align-items:center;justify-content:center;font-size:40px;line-height:1;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.13);box-shadow:0 14px 34px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.12);margin-bottom:20px}
+.idea h2{font-family:'Iowan Old Style','Palatino Linotype',Palatino,Georgia,serif;font-size:31px;line-height:1.13;letter-spacing:-.018em;font-weight:700;color:#fbf7ee;margin-bottom:14px;text-wrap:balance}
+.idea .txt{font-size:18px;line-height:1.55;color:rgba(243,239,230,.9);letter-spacing:.002em}
+.tip{margin-top:16px;background:rgba(255,255,255,.06);border-left:3px solid var(--acc);border-radius:0 12px 12px 0;padding:10px 13px;font-size:14.5px;line-height:1.45;color:rgba(243,239,230,.9)}
+.tip b{display:block;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--acc);margin-bottom:3px}
+.src{margin-top:18px;padding-top:11px;border-top:1px solid rgba(255,255,255,.1);font-size:12px;color:rgba(255,255,255,.52);line-height:1.4}
+.src b{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.4);margin-right:6px;font-weight:700}
+.idea-actions{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:12px}
+.btn-save{display:inline-flex;align-items:center;gap:8px;height:50px;padding:0 20px;border-radius:999px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.05);font-size:15px;font-weight:600;color:rgba(255,255,255,.9)}
+.btn-save svg{width:19px;height:19px}
+.btn-save.saved{background:var(--acc);border-color:var(--acc);color:var(--accd)}
+.btn-save.saved svg{fill:currentColor}
+.btn-next{display:inline-flex;align-items:center;gap:8px;height:50px;padding:0 24px;border-radius:999px;background:var(--acc);color:var(--accd);font-size:15px;font-weight:750;box-shadow:0 10px 26px rgba(0,0,0,.28)}
+.btn-next svg{width:18px;height:18px}
+.feed-end{height:100%;scroll-snap-align:start;scroll-snap-stop:always;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px;color:var(--muted)}
+.feed-end .big{font-size:52px;margin-bottom:12px}
+
+/* ---------- listes ---------- */
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:14px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.fchip{flex:0 0 auto;font-size:13px;font-weight:600;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:#c9d2dd;white-space:nowrap}
+.fchip.on{background:var(--ink);color:#0a1220;border-color:var(--ink)}
+.search{width:100%;height:48px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--ink);padding:0 16px;font-size:16px;outline:none;margin-bottom:16px}
+.search::placeholder{color:#6f8094}
+.search:focus{border-color:rgba(255,255,255,.28)}
+.rows{display:flex;flex-direction:column;gap:10px}
+.row{display:flex;align-items:center;gap:13px;text-align:left;width:100%;padding:12px;border-radius:18px;background:rgba(255,255,255,.045);border:1px solid var(--line);color:var(--ink)}
+.row:active{transform:scale(.99)}
+.rtile{flex:0 0 auto;width:48px;height:48px;border-radius:15px;display:flex;align-items:center;justify-content:center;font-size:24px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1)}
+.rtile[data-theme=qhse]{background:rgba(61,219,180,.13);border-color:rgba(61,219,180,.25)}
+.rtile[data-theme=dev]{background:rgba(255,184,107,.13);border-color:rgba(255,184,107,.25)}
+.rtile[data-theme=droit]{background:rgba(143,183,255,.13);border-color:rgba(143,183,255,.25)}
+.rmain{flex:1;min-width:0}
+.rtitle{font-size:15.5px;font-weight:650;line-height:1.28;color:#f6f1e7;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.rsub{display:block;font-size:12px;color:var(--muted);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rstate{flex:0 0 auto;font-size:11px;color:var(--muted);display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.rstate .dot{display:block;width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.18)}
+.rstate .dot.saved{background:#ffb86b;box-shadow:0 0 8px rgba(255,184,107,.5)}
+.empty{text-align:center;padding:54px 18px;color:var(--muted)}
+.empty .big{font-size:46px;margin-bottom:12px}
+.empty h3{font-family:'Iowan Old Style',Georgia,serif;font-size:22px;color:var(--ink);margin-bottom:6px;font-weight:700}
+.empty p{font-size:14px;line-height:1.55;max-width:300px;margin:0 auto 16px}
+.cta-mini{display:inline-block;padding:11px 20px;border-radius:999px;background:var(--ink);color:#0a1220;font-weight:700;font-size:14px}
+.sec-title{font-size:11px;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);font-weight:700;margin:22px 0 10px}
+
+/* ---------- moi ---------- */
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:8px}
+.stat{background:rgba(255,255,255,.045);border:1px solid var(--line);border-radius:18px;padding:15px 15px 13px}
+.stat .v{font-family:'Iowan Old Style',Georgia,serif;font-size:30px;line-height:1;font-weight:700;color:#fbf7ee}
+.stat .v small{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;font-size:13px;color:var(--muted);font-weight:600;margin-left:3px}
+.stat .l{font-size:11.5px;color:var(--muted);margin-top:7px;letter-spacing:.04em;text-transform:uppercase;font-weight:600}
+.prog{margin-top:8px;display:flex;flex-direction:column;gap:14px}
+.prow .ptop{display:flex;justify-content:space-between;font-size:13.5px;margin-bottom:6px;color:#dfe5ec}
+.prow .ptop span:last-child{color:var(--muted);font-variant-numeric:tabular-nums}
+.pbar{height:7px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden}
+.pbar i{display:block;height:100%;border-radius:99px}
+.prow[data-theme=qhse] i{background:#3ddbb4}.prow[data-theme=dev] i{background:#ffb86b}.prow[data-theme=droit] i{background:#8fb7ff}
+.seg{display:flex;gap:8px;margin:10px 0 4px}
+.seg button{flex:1;height:46px;border-radius:13px;border:1px solid var(--line);background:rgba(255,255,255,.04);font-size:14.5px;font-weight:650;color:#cfd8e3}
+.seg button.on{background:var(--ink);color:#0a1220;border-color:var(--ink)}
+.actions-col{display:flex;flex-direction:column;gap:10px;margin-top:6px}
+.btn-ghost{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:48px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.04);font-size:14.5px;font-weight:600;color:#dfe5ec}
+.btn-ghost.danger{color:#ff9d9d;border-color:rgba(255,120,120,.25)}
+.foot{font-size:12px;color:#63738a;line-height:1.6;margin-top:24px;text-align:center}
+.hello{font-size:14px;color:var(--muted);margin-bottom:2px}
+
+/* ---------- nav ---------- */
+#tabbar{position:fixed;bottom:0;left:0;right:0;height:var(--bot);padding-bottom:env(safe-area-inset-bottom,0px);display:flex;z-index:45;background:rgba(8,13,22,.94);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-top:1px solid rgba(255,255,255,.07)}
+#tabbar button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:10.5px;font-weight:650;letter-spacing:.02em;color:#6f8094;position:relative}
+#tabbar svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#tabbar button.on{color:#fbf7ee}
+#tabbar button.on::before{content:"";position:absolute;top:0;width:26px;height:2.5px;border-radius:0 0 3px 3px;background:#3ddbb4}
+#tabbar .badge{position:absolute;top:6px;margin-left:22px;min-width:15px;height:15px;border-radius:99px;background:#ffb86b;color:#2a1602;font-size:9.5px;font-weight:800;display:none;align-items:center;justify-content:center;padding:0 4px}
+
+/* ---------- sheet ---------- */
+#sheetWrap{position:fixed;inset:0;z-index:70;display:none}
+#sheetWrap.open{display:block}
+.sheet-bg{position:absolute;inset:0;background:rgba(3,6,11,.72);backdrop-filter:blur(3px)}
+.sheet{position:absolute;left:0;right:0;bottom:0;max-height:88vh;max-height:88dvh;overflow-y:auto;border-radius:26px 26px 0 0;padding:10px 22px calc(26px + env(safe-area-inset-bottom,0px));background:linear-gradient(175deg,var(--c1) 0%,var(--c2) 45%,#080d16 100%);border-top:1px solid rgba(255,255,255,.12);animation:up .25s ease}
+.sheet[data-theme=qhse]{--c1:#0f3f3a;--c2:#0a1b21;--acc:#3ddbb4;--accd:#06231f}
+.sheet[data-theme=dev]{--c1:#3a255e;--c2:#171022;--acc:#ffb86b;--accd:#2a1602}
+.sheet[data-theme=droit]{--c1:#18315f;--c2:#0b1326;--acc:#8fb7ff;--accd:#07152f}
+@keyframes up{from{transform:translateY(30px);opacity:.4}to{transform:none;opacity:1}}
+.handle{width:42px;height:4px;border-radius:99px;background:rgba(255,255,255,.25);margin:0 auto 16px}
+.sheet .themetag{background:rgba(255,255,255,.07)}
+.sheet .emoji-badge{width:64px;height:64px;font-size:32px;border-radius:20px;margin:16px 0 14px}
+.sheet h2{font-family:'Iowan Old Style',Georgia,serif;font-size:27px;line-height:1.15;letter-spacing:-.015em;margin-bottom:12px;color:#fbf7ee}
+.sheet .txt{font-size:16.5px;line-height:1.58;color:rgba(243,239,230,.9)}
+.sheet .tip{margin-top:14px}
+.sheet .src{margin-top:16px}
+.sheet-actions{display:flex;gap:10px;margin-top:18px}
+.sheet-actions .btn-save{flex:1;justify-content:center}
+.sheet-close{display:block;width:100%;margin-top:14px;height:46px;border-radius:14px;background:rgba(255,255,255,.07);font-weight:600;color:#cfd8e3}
+
+/* ---------- onboarding ---------- */
+#onboard{position:fixed;inset:0;z-index:90;background:radial-gradient(1200px 700px at 80% -10%,#143a38 0%,#0a1220 46%,#080d16 100%);display:none;overflow-y:auto;padding:calc(34px + env(safe-area-inset-top,0px)) 22px calc(26px + env(safe-area-inset-bottom,0px))}
+#onboard.open{display:block}
+.ob-inner{max-width:520px;margin:0 auto}
+.ob-mark{width:52px;height:52px;border-radius:16px;background:linear-gradient(140deg,#3ddbb4,#1b8f7c 55%,#0f5d55);display:flex;flex-direction:column;justify-content:center;gap:5px;padding:0 11px;margin-bottom:22px;box-shadow:0 12px 34px rgba(61,219,180,.25)}
+.ob-mark i{display:block;height:5px;border-radius:3px;background:#06231f}
+.ob-mark i:nth-child(1){width:100%}.ob-mark i:nth-child(2){width:70%;opacity:.8}.ob-mark i:nth-child(3){width:45%;opacity:.6}
+.ob-kicker{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:#3ddbb4;font-weight:700;margin-bottom:8px}
+#onboard h1{font-family:'Iowan Old Style',Georgia,serif;font-size:38px;line-height:1.08;letter-spacing:-.02em;font-weight:700;color:#fbf7ee;margin-bottom:12px;text-wrap:balance}
+#onboard .sub{font-size:16px;line-height:1.55;color:#a9b6c6;margin-bottom:26px}
+.ob-label{font-size:11px;letter-spacing:.15em;text-transform:uppercase;color:#8b9bb0;font-weight:700;margin:0 0 10px}
+.ob-themes{display:flex;flex-direction:column;gap:10px;margin-bottom:24px}
+.ob-theme{display:flex;align-items:center;gap:13px;padding:13px 14px;border-radius:18px;border:1px solid var(--line);background:rgba(255,255,255,.04);text-align:left;width:100%}
+.ob-theme.on{border-color:rgba(61,219,180,.55);background:rgba(61,219,180,.08)}
+.ob-theme .tile{width:46px;height:46px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:23px;background:rgba(255,255,255,.07);flex:0 0 auto}
+.ob-theme .tt{flex:1;min-width:0}
+.ob-theme .tt b{display:block;font-size:15.5px;font-weight:650;color:#f6f1e7;line-height:1.25}
+.ob-theme .tt span{font-size:12.5px;color:var(--muted)}
+.ob-theme .tick{width:24px;height:24px;border-radius:50%;border:1.5px solid rgba(255,255,255,.25);display:flex;align-items:center;justify-content:center;flex:0 0 auto;font-size:13px;color:#06231f}
+.ob-theme.on .tick{background:#3ddbb4;border-color:#3ddbb4}
+.ob-goal{display:flex;gap:8px;margin-bottom:30px}
+.ob-goal button{flex:1;height:58px;border-radius:16px;border:1px solid var(--line);background:rgba(255,255,255,.04);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
+.ob-goal button b{font-size:19px;font-weight:750;color:#f6f1e7}
+.ob-goal button span{font-size:11px;color:var(--muted)}
+.ob-goal button.on{background:#f3efe6;border-color:#f3efe6}
+.ob-goal button.on b{color:#0a1220}.ob-goal button.on span{color:#48566a}
+.ob-start{width:100%;height:56px;border-radius:999px;background:linear-gradient(110deg,#3ddbb4,#63e6c3);color:#06231f;font-size:16.5px;font-weight:750;box-shadow:0 14px 34px rgba(61,219,180,.22)}
+.ob-note{text-align:center;font-size:12px;color:#6f8094;margin-top:14px;line-height:1.5}
+
+/* ---------- toast ---------- */
+#toast{position:fixed;left:50%;bottom:calc(var(--bot) + 16px);transform:translate(-50%,14px);max-width:calc(100% - 36px);background:#f3efe6;color:#0a1220;font-size:13.5px;font-weight:650;padding:11px 18px;border-radius:999px;box-shadow:0 14px 34px rgba(0,0,0,.4);opacity:0;pointer-events:none;transition:opacity .22s,transform .22s;z-index:95;white-space:normal;text-align:center;width:max-content}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+
+@media (max-height:700px){
+  .idea{padding:12px 20px 14px}
+  .emoji-badge{width:58px;height:58px;font-size:30px;border-radius:19px;margin-bottom:13px}
+  .idea h2{font-size:25px;margin-bottom:10px}
+  .idea .txt{font-size:16.5px;line-height:1.5}
+  .idea-body{padding:10px 0 6px}
+  .tip{margin-top:12px;padding:8px 12px;font-size:13.5px}
+  .src{margin-top:12px;padding-top:9px}
+  .btn-save,.btn-next{height:46px}
+}
+@media (min-width:760px){
+  .idea{padding:26px 46px 24px}
+  .idea h2{font-size:36px}
+  .idea .txt{font-size:19px}
+  #tabbar{max-width:760px;left:50%;transform:translateX(-50%);border-left:1px solid rgba(255,255,255,.06);border-right:1px solid rgba(255,255,255,.06)}
+  #topbar{padding-left:max(18px,calc((100vw - 760px)/2 + 18px));padding-right:max(18px,calc((100vw - 760px)/2 + 18px))}
+}
+</style>
+</head>
+<body>
+
+<header id="topbar">
+  <div class="brand"><div class="mark"><i></i><i></i><i></i></div><div class="brandname">Stash<small>idées</small></div></div>
+  <div class="topchips">
+    <span class="chip" id="streakChip" title="Série de jours d'objectif atteint">🔥 <b id="streakNum">0</b></span>
+    <span class="chip good" id="goalChip">0/5</span>
+  </div>
+</header>
+
+<main id="views">
+
+  <section id="view-flux" class="view on">
+    <div id="feed"></div>
+  </section>
+
+  <section id="view-stashes" class="view">
+    <div class="page">
+      <h1>Mes stashes</h1>
+      <p class="lead" id="stashLead">Les idées que tu as gardées, rangées par thème.</p>
+      <div class="chips" id="stashChips"></div>
+      <input class="search" id="stashSearch" type="search" placeholder="Rechercher dans mes idées gardées" autocomplete="off">
+      <div id="stashList"></div>
+    </div>
+  </section>
+
+  <section id="view-explorer" class="view">
+    <div class="page">
+      <h1>Explorer</h1>
+      <p class="lead" id="exploreLead">Toutes les idées, par thème ou par mot-clé.</p>
+      <input class="search" id="exploreSearch" type="search" placeholder="Rechercher : DUERP, habitude, 1240…" autocomplete="off">
+      <div class="chips" id="exploreChips"></div>
+      <div id="exploreList"></div>
+    </div>
+  </section>
+
+  <section id="view-moi" class="view">
+    <div class="page">
+      <p class="hello" id="helloLine">Bonjour Samir</p>
+      <h1>Mon cap</h1>
+      <p class="lead">Ce que tu as lu, ce que tu gardes, et le rythme que tu tiens.</p>
+      <div class="stats">
+        <div class="stat"><div class="v" id="stRead">0</div><div class="l">Idées lues</div></div>
+        <div class="stat"><div class="v" id="stStreak">0<small>j</small></div><div class="l">Série en cours</div></div>
+        <div class="stat"><div class="v" id="stSaved">0</div><div class="l">Idées gardées</div></div>
+        <div class="stat"><div class="v" id="stToday">0<small>/5</small></div><div class="l">Objectif du jour</div></div>
+      </div>
+      <div class="sec-title">Progression par thème</div>
+      <div class="prog" id="progList"></div>
+      <div class="sec-title">Objectif quotidien</div>
+      <div class="seg" id="goalSeg"><button data-goal="3">3 idées</button><button data-goal="5">5 idées</button><button data-goal="10">10 idées</button></div>
+      <div class="sec-title">Ma progression</div>
+      <div class="actions-col">
+        <button class="btn-ghost" id="btnInstall" hidden>📲 Installer Stash sur mon téléphone</button>
+        <button class="btn-ghost" id="btnExport">Exporter ma progression</button>
+        <button class="btn-ghost" id="btnImport">Importer une sauvegarde</button>
+        <input type="file" id="fileImport" accept="application/json,.json" hidden>
+        <button class="btn-ghost danger" id="btnReset">Tout réinitialiser</button>
+      </div>
+      <p class="foot">Stash · version 1 · 25 décembre 2026 · 95 idées<br>Fonctionne hors connexion. Les cartes sont des repères de révision : pour un cas réel, vérifie le texte de loi ou la norme en vigueur.</p>
+    </div>
+  </section>
+
+</main>
+
+<nav id="tabbar" aria-label="Navigation">
+  <button data-tab="flux" class="on"><svg viewBox="0 0 24 24"><path d="M12 3 3 8l9 5 9-5-9-5Z"/><path d="m3 13 9 5 9-5"/><path d="m3 17 9 5 9-5" opacity=".55"/></svg>Flux</button>
+  <button data-tab="stashes"><svg viewBox="0 0 24 24"><path d="M6 4h12v17l-6-4-6 4V4Z"/></svg>Stashes<span class="badge" id="stashBadge">0</span></button>
+  <button data-tab="explorer"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5 5-2Z"/></svg>Explorer</button>
+  <button data-tab="moi"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 5-6 8-6s6.5 2 8 6"/></svg>Moi</button>
+</nav>
+
+<div id="sheetWrap" role="dialog" aria-modal="true" aria-label="Détail de l'idée">
+  <div class="sheet-bg" id="sheetBg"></div>
+  <div class="sheet" id="sheet"></div>
+</div>
+
+<div id="onboard" aria-label="Bienvenue sur Stash">
+  <div class="ob-inner">
+    <div class="ob-mark"><i></i><i></i><i></i></div>
+    <div class="ob-kicker">Stash · idées du jour</div>
+    <h1>Apprends quelque chose de neuf en cinq minutes.</h1>
+    <p class="sub">Des cartes courtes, illustrées, à faire défiler. Tu en gardes une ou deux, tu reviens demain : c'est tout le système.</p>
+
+    <p class="ob-label">Tes thèmes</p>
+    <div class="ob-themes" id="obThemes"></div>
+
+    <p class="ob-label">Ton objectif par jour</p>
+    <div class="ob-goal" id="obGoal">
+      <button data-obgoal="3"><b>3</b><span>idées</span></button>
+      <button data-obgoal="5" class="on"><b>5</b><span>idées</span></button>
+      <button data-obgoal="10"><b>10</b><span>idées</span></button>
+    </div>
+
+    <button class="ob-start" id="obStart">Commencer</button>
+    <p class="ob-note">Pas de compte, pas de publicité. Ta progression reste sur ton téléphone.</p>
+  </div>
+</div>
+
+<div id="toast" role="status"></div>
+
+<script src="cards.js"></script>
+
+<script src="app.js"></script>
+</body>
+</html>
