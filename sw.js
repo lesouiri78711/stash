@@ -1,4 +1,4 @@
-var CACHE = 'stash-v1';
+var CACHE = 'stash-v2';
 var ASSETS = ['./', './index.html', './app.js', './cards.js', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', function(e){
   e.waitUntil(caches.open(CACHE).then(function(c){ return c.addAll(ASSETS); }).then(function(){ return self.skipWaiting(); }));
