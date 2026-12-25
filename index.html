@@ -47,7 +47,7 @@ h1,h2,h3,p{margin:0}
 #view-flux{padding-top:var(--top);padding-bottom:var(--bot)}
 #feed{height:calc(100vh - var(--top) - var(--bot));height:calc(100dvh - var(--top) - var(--bot));overflow-y:auto;scroll-snap-type:y mandatory;scroll-behavior:smooth;-webkit-overflow-scrolling:touch;scrollbar-width:none}
 #feed::-webkit-scrollbar{display:none}
-.idea{position:relative;height:100%;scroll-snap-align:start;scroll-snap-stop:always;display:flex;flex-direction:column;padding:18px 22px 20px;overflow-y:auto;scrollbar-width:none;background:#0a1220;isolation:isolate}
+.idea{position:relative;height:100%;scroll-snap-align:start;scroll-snap-stop:always;display:flex;flex-direction:column;padding:18px 22px 20px;overflow:hidden;scrollbar-width:none;background:#0a1220;isolation:isolate}
 .idea::-webkit-scrollbar{display:none}
 .idea[data-theme=qhse]{--c1:#0f3f3a;--c2:#0a1b21;--acc:#3ddbb4;--accd:#06231f}
 .idea[data-theme=dev]{--c1:#3a255e;--c2:#171022;--acc:#ffb86b;--accd:#2a1602}
@@ -58,7 +58,8 @@ h1,h2,h3,p{margin:0}
 .themetag{display:inline-flex;align-items:center;gap:7px;font-size:11px;font-weight:750;letter-spacing:.13em;text-transform:uppercase;color:var(--acc);background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);padding:6px 11px;border-radius:999px}
 .themetag i{width:6px;height:6px;border-radius:50%;background:var(--acc);display:inline-block;box-shadow:0 0 10px var(--acc)}
 .counter{font-size:12px;color:rgba(255,255,255,.5);font-variant-numeric:tabular-nums;letter-spacing:.04em}
-.idea-body{margin:auto 0;padding:16px 0 10px}
+.idea-body{flex:1 1 auto;min-height:0;overflow-y:auto;scrollbar-width:none;margin:0;padding:16px 0 10px}
+.idea-body::-webkit-scrollbar{display:none}
 .emoji-badge{width:78px;height:78px;border-radius:25px;display:flex;align-items:center;justify-content:center;font-size:40px;line-height:1;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.13);box-shadow:0 14px 34px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.12);margin-bottom:20px}
 .idea h2{font-family:'Iowan Old Style','Palatino Linotype',Palatino,Georgia,serif;font-size:31px;line-height:1.13;letter-spacing:-.018em;font-weight:700;color:#fbf7ee;margin-bottom:14px;text-wrap:balance}
 .idea .txt{font-size:18px;line-height:1.55;color:rgba(243,239,230,.9);letter-spacing:.002em}
@@ -186,7 +187,7 @@ h1,h2,h3,p{margin:0}
 #toast{position:fixed;left:50%;top:calc(var(--top) + 12px);bottom:auto;transform:translate(-50%,-14px);max-width:calc(100% - 36px);background:#f3efe6;color:#0a1220;font-size:13.5px;font-weight:650;padding:11px 18px;border-radius:999px;box-shadow:0 14px 34px rgba(0,0,0,.4);opacity:0;pointer-events:none;transition:opacity .22s,transform .22s;z-index:95;white-space:normal;text-align:center;width:max-content}
 #toast.show{opacity:1;transform:translate(-50%,0)}
 
-@media (max-height:700px){
+@media (max-height:820px){
   .idea{padding:12px 20px 14px}
   .emoji-badge{width:58px;height:58px;font-size:30px;border-radius:19px;margin-bottom:13px}
   .idea h2{font-size:25px;margin-bottom:10px}
