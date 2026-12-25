@@ -4,21 +4,23 @@ var CARDS = window.STASH_CARDS || [];
 var THEMES = {
   qhse:{name:'QHSE & RSE', short:'QHSE', desc:'Prévention, normes, RSE', emoji:'🛡️'},
   dev:{name:'Développement personnel', short:'Dév. perso', desc:'Habitudes, focus, clarté', emoji:'🌱'},
-  droit:{name:'Droit', short:'Droit', desc:'Responsabilités, contrats, pénal', emoji:'⚖️'}
+  droit:{name:'Droit', short:'Droit', desc:'Responsabilités, contrats, pénal', emoji:'⚖️'},
+  acr:{name:'Acronymes', short:'Acronymes', desc:'Sigles QHSE, RSE et prévention', emoji:'🔤'}
 };
-var ORDER = ['qhse','dev','droit'];
+var ORDER = ['qhse','acr','dev','droit'];
 var KEY = 'stash_perso_v1';
 var $ = function(id){ return document.getElementById(id); };
 
 /* ---------- état ---------- */
 function defaultState(){
-  return {onboarded:false, topics:['qhse','dev','droit'], goal:5, saved:[], read:{}, days:{}, goalDate:null, streakLast:null, streakN:0};
+  return {onboarded:false, topics:['qhse','acr','dev','droit'], goal:5, saved:[], read:{}, days:{}, goalDate:null, streakLast:null, streakN:0};
 }
 function normalize(s){
   var d = defaultState();
   if(!s || typeof s !== 'object') return d;
   if(s.onboarded) d.onboarded = true;
   if(Array.isArray(s.topics)){ d.topics = ORDER.filter(function(t){ return s.topics.indexOf(t) >= 0; }); if(!d.topics.length) d.topics = ORDER.slice(); }
+  if(d.topics.indexOf('acr') < 0){ d.topics.push('acr'); d.topics = ORDER.filter(function(t){ return d.topics.indexOf(t) >= 0; }); }
   if([3,5,10].indexOf(s.goal) >= 0) d.goal = s.goal;
   if(Array.isArray(s.saved)) d.saved = s.saved.filter(function(id){ return CARDS.some(function(c){ return c.id === id; }); });
   if(s.read && typeof s.read === 'object') d.read = s.read;
@@ -90,10 +92,10 @@ function ideaHTML(c, pos, total){
   return '<article class="idea" data-theme="' + c.theme + '" data-id="' + c.id + '">' +
     '<div class="idea-top"><span class="themetag"><i></i>' + T.name + '</span><span class="counter">' + (pos+1) + ' / ' + total + '</span></div>' +
     '<div class="idea-body">' +
-      '<div class="emoji-badge">' + c.emoji + '</div>' +
+      (c.image ? '<div class="art"><img src="' + esc(c.image) + '" alt="Illustration ' + esc(c.title.split(' — ')[0]) + '" loading="lazy" decoding="async"></div>' : '<div class="emoji-badge">' + c.emoji + '</div>') +
       '<h2>' + esc(c.title) + '</h2>' +
       '<p class="txt">' + esc(c.body) + '</p>' +
-      (c.tip ? '<div class="tip"><b>À essayer</b>' + esc(c.tip) + '</div>' : '') +
+      (c.tip ? '<div class="tip"><b>' + (c.image ? 'À retenir' : 'À essayer') + '</b>' + esc(c.tip) + '</div>' : '') +
       '<div class="src"><b>Source</b>' + esc(c.source) + '</div>' +
     '</div>' +
     '<div class="idea-actions">' +
@@ -319,10 +321,10 @@ function openSheet(id){
   el.setAttribute('data-theme', c.theme);
   el.innerHTML = '<div class="handle"></div>' +
     '<div style="display:flex;align-items:center;justify-content:space-between"><span class="themetag"><i></i>' + THEMES[c.theme].name + '</span><button data-close-sheet="1" aria-label="Fermer" style="width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.08);font-size:16px">✕</button></div>' +
-    '<div class="emoji-badge">' + c.emoji + '</div>' +
+    (c.image ? '<div class="art"><img src="' + esc(c.image) + '" alt="Illustration ' + esc(c.title.split(' — ')[0]) + '" loading="lazy" decoding="async"></div>' : '<div class="emoji-badge">' + c.emoji + '</div>') +
     '<h2>' + esc(c.title) + '</h2>' +
     '<p class="txt">' + esc(c.body) + '</p>' +
-    (c.tip ? '<div class="tip"><b>À essayer</b>' + esc(c.tip) + '</div>' : '') +
+    (c.tip ? '<div class="tip"><b>' + (c.image ? 'À retenir' : 'À essayer') + '</b>' + esc(c.tip) + '</div>' : '') +
     '<div class="src"><b>Source</b>' + esc(c.source) + '</div>' +
     '<div class="sheet-actions"><button class="btn-save' + (saved ? ' saved' : '') + '" data-save="' + c.id + '" aria-pressed="' + (saved ? 'true' : 'false') + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4h12v17l-6-4-6 4V4Z"/></svg><span>' + (saved ? 'Gardé' : 'Garder') + '</span></button></div>' +
     '<button class="sheet-close" data-close-sheet="1">Fermer</button>';
