@@ -3,7 +3,7 @@
 var CARDS = window.STASH_CARDS || [];
 var THEMES = {
   qhse:{name:'QHSE & RSE', short:'QHSE', desc:'Prévention, normes, RSE', emoji:'🛡️'},
-  dev:{name:'Développement personnel', short:'Développement perso', desc:'Habitudes, focus, clarté', emoji:'🌱'},
+  dev:{name:'Développement personnel', short:'Dév. perso', desc:'Habitudes, focus, clarté', emoji:'🌱'},
   droit:{name:'Droit', short:'Droit', desc:'Responsabilités, contrats, pénal', emoji:'⚖️'}
 };
 var ORDER = ['qhse','dev','droit'];
@@ -215,8 +215,10 @@ function setTab(tab){
 /* ---------- stashes ---------- */
 var stashFilter = 'all', stashQuery = '';
 function renderStashChips(){
-  var counts = {all: state.saved.length};
-  ORDER.forEach(function(t){ counts[t] = state.saved.filter(function(id){ var c = cardById(id); return c && c.theme === t; }).length; });
+  var q = stashQuery.trim().toLowerCase();
+  var pool = state.saved.map(cardById).filter(function(c){ return c && (!q || (c.title + ' ' + c.body + ' ' + c.source).toLowerCase().indexOf(q) >= 0); });
+  var counts = {all: pool.length};
+  ORDER.forEach(function(t){ counts[t] = pool.filter(function(c){ return c.theme === t; }).length; });
   var html = '<button class="fchip' + (stashFilter === 'all' ? ' on' : '') + '" data-sf="all">Tous · ' + counts.all + '</button>';
   ORDER.forEach(function(t){
     html += '<button class="fchip' + (stashFilter === t ? ' on' : '') + '" data-sf="' + t + '">' + THEMES[t].short + ' · ' + counts[t] + '</button>';
@@ -259,9 +261,11 @@ function rowHTML(c, idx){
 /* ---------- explorer ---------- */
 var exploreFilter = 'all', exploreQuery = '';
 function renderExplorerChips(){
-  var html = '<button class="fchip' + (exploreFilter === 'all' ? ' on' : '') + '" data-ef="all">Tout · ' + CARDS.length + '</button>';
+  var q = exploreQuery.trim().toLowerCase();
+  var pool = CARDS.filter(function(c){ return !q || (c.title + ' ' + c.body + ' ' + c.source + ' ' + c.tip).toLowerCase().indexOf(q) >= 0; });
+  var html = '<button class="fchip' + (exploreFilter === 'all' ? ' on' : '') + '" data-ef="all">Tout · ' + pool.length + '</button>';
   ORDER.forEach(function(t){
-    var n = CARDS.filter(function(c){ return c.theme === t; }).length;
+    var n = pool.filter(function(c){ return c.theme === t; }).length;
     html += '<button class="fchip' + (exploreFilter === t ? ' on' : '') + '" data-ef="' + t + '">' + THEMES[t].short + ' · ' + n + '</button>';
   });
   $('exploreChips').innerHTML = html;
