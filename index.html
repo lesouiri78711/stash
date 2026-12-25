@@ -39,7 +39,7 @@ h1,h2,h3,p{margin:0}
 #views{position:relative}
 .view{display:none}
 .view.on{display:block}
-.page{padding:24px 18px 30px;max-width:760px;margin:0 auto}
+.page{padding:calc(var(--top) + 22px) 18px calc(var(--bot) + 28px);max-width:760px;margin:0 auto}
 .page h1{font-family:'Iowan Old Style','Palatino Linotype',Palatino,Georgia,serif;font-size:30px;line-height:1.15;letter-spacing:-.015em;margin-bottom:4px}
 .page .lead{color:var(--muted);font-size:14px;margin-bottom:18px}
 
@@ -77,9 +77,9 @@ h1,h2,h3,p{margin:0}
 .feed-end .big{font-size:52px;margin-bottom:12px}
 
 /* ---------- listes ---------- */
-.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:14px;scrollbar-width:none}
+.chips{display:flex;gap:7px;overflow-x:auto;padding-bottom:4px;margin-bottom:14px;scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}
-.fchip{flex:0 0 auto;font-size:13px;font-weight:600;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:#c9d2dd;white-space:nowrap}
+.fchip{flex:0 0 auto;font-size:12.5px;font-weight:600;padding:8px 12px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:#c9d2dd;white-space:nowrap}
 .fchip.on{background:var(--ink);color:#0a1220;border-color:var(--ink)}
 .search{width:100%;height:48px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--ink);padding:0 16px;font-size:16px;outline:none;margin-bottom:16px}
 .search::placeholder{color:#6f8094}
@@ -183,7 +183,7 @@ h1,h2,h3,p{margin:0}
 .ob-note{text-align:center;font-size:12px;color:#6f8094;margin-top:14px;line-height:1.5}
 
 /* ---------- toast ---------- */
-#toast{position:fixed;left:50%;bottom:calc(var(--bot) + 16px);transform:translate(-50%,14px);max-width:calc(100% - 36px);background:#f3efe6;color:#0a1220;font-size:13.5px;font-weight:650;padding:11px 18px;border-radius:999px;box-shadow:0 14px 34px rgba(0,0,0,.4);opacity:0;pointer-events:none;transition:opacity .22s,transform .22s;z-index:95;white-space:normal;text-align:center;width:max-content}
+#toast{position:fixed;left:50%;top:calc(var(--top) + 12px);bottom:auto;transform:translate(-50%,-14px);max-width:calc(100% - 36px);background:#f3efe6;color:#0a1220;font-size:13.5px;font-weight:650;padding:11px 18px;border-radius:999px;box-shadow:0 14px 34px rgba(0,0,0,.4);opacity:0;pointer-events:none;transition:opacity .22s,transform .22s;z-index:95;white-space:normal;text-align:center;width:max-content}
 #toast.show{opacity:1;transform:translate(-50%,0)}
 
 @media (max-height:700px){
