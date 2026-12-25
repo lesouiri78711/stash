@@ -52,6 +52,7 @@ h1,h2,h3,p{margin:0}
 .idea[data-theme=qhse]{--c1:#0f3f3a;--c2:#0a1b21;--acc:#3ddbb4;--accd:#06231f}
 .idea[data-theme=dev]{--c1:#3a255e;--c2:#171022;--acc:#ffb86b;--accd:#2a1602}
 .idea[data-theme=droit]{--c1:#18315f;--c2:#0b1326;--acc:#8fb7ff;--accd:#07152f}
+.idea[data-theme=acr]{--c1:#44203f;--c2:#170e1d;--acc:#ff9ecf;--accd:#2a0b1c}
 .idea::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(168deg,var(--c1) 0%,var(--c2) 58%,#070b12 100%)}
 .idea::after{content:"";position:absolute;right:-120px;top:-90px;width:340px;height:340px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.13),rgba(255,255,255,0) 68%);z-index:-1;pointer-events:none}
 .idea-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex:0 0 auto}
@@ -60,6 +61,9 @@ h1,h2,h3,p{margin:0}
 .counter{font-size:12px;color:rgba(255,255,255,.5);font-variant-numeric:tabular-nums;letter-spacing:.04em}
 .idea-body{flex:1 1 auto;min-height:0;overflow-y:auto;scrollbar-width:none;margin:0;padding:16px 0 10px}
 .idea-body::-webkit-scrollbar{display:none}
+.art{width:100%;aspect-ratio:16/9;border-radius:20px;overflow:hidden;border:1px solid rgba(255,255,255,.12);box-shadow:0 14px 34px rgba(0,0,0,.28);margin-bottom:16px;background:rgba(255,255,255,.04)}
+.art img{display:block;width:100%;height:100%;object-fit:cover}
+.sheet .art{aspect-ratio:16/8;margin:16px 0 14px}
 .emoji-badge{width:78px;height:78px;border-radius:25px;display:flex;align-items:center;justify-content:center;font-size:40px;line-height:1;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.13);box-shadow:0 14px 34px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.12);margin-bottom:20px}
 .idea h2{font-family:'Iowan Old Style','Palatino Linotype',Palatino,Georgia,serif;font-size:31px;line-height:1.13;letter-spacing:-.018em;font-weight:700;color:#fbf7ee;margin-bottom:14px;text-wrap:balance}
 .idea .txt{font-size:18px;line-height:1.55;color:rgba(243,239,230,.9);letter-spacing:.002em}
@@ -92,6 +96,7 @@ h1,h2,h3,p{margin:0}
 .rtile[data-theme=qhse]{background:rgba(61,219,180,.13);border-color:rgba(61,219,180,.25)}
 .rtile[data-theme=dev]{background:rgba(255,184,107,.13);border-color:rgba(255,184,107,.25)}
 .rtile[data-theme=droit]{background:rgba(143,183,255,.13);border-color:rgba(143,183,255,.25)}
+.rtile[data-theme=acr]{background:rgba(255,158,207,.13);border-color:rgba(255,158,207,.25)}
 .rmain{flex:1;min-width:0}
 .rtitle{font-size:15.5px;font-weight:650;line-height:1.28;color:#f6f1e7;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .rsub{display:block;font-size:12px;color:var(--muted);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -116,7 +121,7 @@ h1,h2,h3,p{margin:0}
 .prow .ptop span:last-child{color:var(--muted);font-variant-numeric:tabular-nums}
 .pbar{height:7px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden}
 .pbar i{display:block;height:100%;border-radius:99px}
-.prow[data-theme=qhse] i{background:#3ddbb4}.prow[data-theme=dev] i{background:#ffb86b}.prow[data-theme=droit] i{background:#8fb7ff}
+.prow[data-theme=qhse] i{background:#3ddbb4}.prow[data-theme=dev] i{background:#ffb86b}.prow[data-theme=droit] i{background:#8fb7ff}.prow[data-theme=acr] i{background:#ff9ecf}
 .seg{display:flex;gap:8px;margin:10px 0 4px}
 .seg button{flex:1;height:46px;border-radius:13px;border:1px solid var(--line);background:rgba(255,255,255,.04);font-size:14.5px;font-weight:650;color:#cfd8e3}
 .seg button.on{background:var(--ink);color:#0a1220;border-color:var(--ink)}
@@ -142,6 +147,7 @@ h1,h2,h3,p{margin:0}
 .sheet[data-theme=qhse]{--c1:#0f3f3a;--c2:#0a1b21;--acc:#3ddbb4;--accd:#06231f}
 .sheet[data-theme=dev]{--c1:#3a255e;--c2:#171022;--acc:#ffb86b;--accd:#2a1602}
 .sheet[data-theme=droit]{--c1:#18315f;--c2:#0b1326;--acc:#8fb7ff;--accd:#07152f}
+.sheet[data-theme=acr]{--c1:#44203f;--c2:#170e1d;--acc:#ff9ecf;--accd:#2a0b1c}
 @keyframes up{from{transform:translateY(30px);opacity:.4}to{transform:none;opacity:1}}
 .handle{width:42px;height:4px;border-radius:99px;background:rgba(255,255,255,.25);margin:0 auto 16px}
 .sheet .themetag{background:rgba(255,255,255,.07)}
@@ -265,7 +271,7 @@ h1,h2,h3,p{margin:0}
         <input type="file" id="fileImport" accept="application/json,.json" hidden>
         <button class="btn-ghost danger" id="btnReset">Tout réinitialiser</button>
       </div>
-      <p class="foot">Stash · version 1 · 25 décembre 2026 · 95 idées<br>Fonctionne hors connexion. Les cartes sont des repères de révision : pour un cas réel, vérifie le texte de loi ou la norme en vigueur.</p>
+      <p class="foot">Stash · version 2 · 25 décembre 2026 · 149 idées<br>Fonctionne hors connexion. Les cartes sont des repères de révision : pour un cas réel, vérifie le texte de loi ou la norme en vigueur.</p>
     </div>
   </section>
 
